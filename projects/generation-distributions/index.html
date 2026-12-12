@@ -3,7 +3,7 @@
  
     <head>
         <title>Generational income explorer</title>
-        <meta name = "description" content = "An interactive visualization exploring the income distributions of American generations. Track income percentiles and compare Boomers, Gen X, Millennials, and other generations' incomes.">
+        <meta name = "description" content = "An interactive visualization exploring the income distributions of American generations. Track income percentiles and compare Boomers, Gen X, Millennials, Gen Z, and other generations' incomes.">
         <meta name="viewport" content="width=device-width, initial-scale = 1.0,maximum-scale = 1.0,user-scalable=no"/>
         <link href="../../styles/electric-scatter.css" rel="stylesheet">
         <link href="styles/scrolling_style.css" rel="stylesheet">
@@ -98,6 +98,7 @@
                     <option id="select-generation-0-boomers" class = 'group-0 selector-0' value='boomers'>Boomers</option>
                     <option id="select-generation-0-gen_x" class = 'group-0 selector-0' value='gen_x'>Gen X</option>
                     <option id="select-generation-0-millennials" class = 'group-0 selector-0' value='millennials'>Millennials</option>
+                    <option id="select-generation-0-gen_z" class = 'group-0 selector-0' value='gen_z'>Gen Z</option>
                 </select>
                 <select id= "group-1-generation" class = 'group-1-dropdown group-dropdown' disabled>
                     <option id="select-generation-1-all_generations" class = 'group-1 selector-1' value ='all_generations'>All generations</option>
@@ -106,6 +107,7 @@
                     <option id="select-generation-1-boomers" class = 'group-1 selector-1' value='boomers' selected>Boomers</option>
                     <option id="select-generation-1-gen_x" class = 'group-1 selector-1' value='gen_x'>Gen X</option>
                     <option id="select-generation-1-millennials" class = 'group-1 selector-1' value='millennials'>Millennials</option>
+                    <option id="select-generation-1-gen_z" class = 'group-1 selector-1' value='gen_z'>Gen Z</option>
                 </select>
             </div>
             <div id = 'radio-wrappers' class = 'demographic-flex-wrapper'>
@@ -123,6 +125,8 @@
                             <label class = 'label-class-0 generation'  id = 'gen_x0' for="radio-generation-0-gen_x">Gen X</label><br>
                             <input type = "radio" id="radio-generation-0-millennials" name="generation0" class='input-button button-0' value = "">
                             <label class = 'label-class-0 generation'  id = 'millennials0' for="radio-generation-0-millennials">Millennials</label><br>
+                            <input type = "radio" id="radio-generation-0-gen_z" name="generation0" class='input-button button-0' value = "">
+                            <label class = 'label-class-0 generation'  id = 'gen_z0' for="radio-generation-0-gen_z">Gen Z</label><br>
                         </div>
                 </div>
                 <div id='generation-1-wrapper'>
@@ -139,6 +143,8 @@
                         <label class = 'label-class-1 generation'  id = 'gen_x1' for="radio-generation-1-gen_x">Gen X</label><br>
                         <input type = "radio" id="radio-generation-1-millennials" name="generation1" class='input-button button-1' value = "" disabled>
                         <label class = 'label-class-1 generation'  id = 'millennials1' for="radio-generation-1-millennials">Millennials</label><br>
+                        <input type = "radio" id="radio-generation-1-gen_z" name="generation1" class='input-button button-1' value = "" disabled>
+                        <label class = 'label-class-1 generation'  id = 'gen_z1' for="radio-generation-1-gen_z">Gen Z</label><br>
                     </div>
                 </div>
             </div>

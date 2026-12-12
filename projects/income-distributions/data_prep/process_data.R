@@ -4,9 +4,9 @@ library(dplyr)
 library(ipumsr)
 library(plyr)
 
-# This is the multiplier for putting everything into 2020 dollars
+# This is the multiplier for putting everything into 2025 dollars
 # You can get this from https://cps.ipums.org/cps/cpi99.shtml
-CPI_multiplier = 0.644	
+CPI_multiplier = 0.517
 
 # Bandwidth for kernels
 bandwidth = 10000
@@ -15,12 +15,12 @@ bandwidth = 10000
 # the data for a year is on the previous year
 # e.g., 1971 data is for 1970
 min_year = 1971 
-max_year = 2021
+max_year = 2026
 
 # T/F for redoing x axis max calculation
 # Only need to do this if you're changing the plots or updating the ipums data,
 # Note that there are different x axis maxes for worker subset
-recompute_x_axis_maxes = F
+recompute_x_axis_maxes = T
 
 # T/F for redoing data caching that's already been done 
 # i.e., should you overwrite json that already exist
@@ -230,10 +230,11 @@ hispanic_list = c(100,102,103,104,108,109,200,300,400,500,600,610,611,612)
 
 
 # Load data
-data_filepath = "ipums_data/cps_00009.xml"
+data_filepath = "ipums_data/cps_00010.xml"
 raw_data = data_filepath %>% 
   read_ipums_ddi() %>%
   read_ipums_micro() %>% 
+  zap_labels() %>%
   # Only income people with non-negative income who were at least 16 in the previous year
   subset(INCTOT>=0 & AGE >= 17) %>%
   # Remove income NIU (not in universe)

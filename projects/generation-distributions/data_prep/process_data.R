@@ -4,9 +4,9 @@ library(dplyr)
 library(ipumsr)
 library(plyr)
 
-# This is the multiplier for putting everything into 2020 dollars
+# This is the multiplier for putting everything into 2025 dollars
 # You can get this from https://cps.ipums.org/cps/cpi99.shtml
-CPI_multiplier = 0.644
+CPI_multiplier = 0.517
 
 # Bandwidth for kernels
 bandwidth = 10000
@@ -19,7 +19,7 @@ max_age = 66
 # T/F for redoing x axis max calculation
 # Only need to do this if you're changing the plots or updating the ipums data
 # Note that there are different x axis maxes for each worker subset
-recompute_x_axis_maxes = F
+recompute_x_axis_maxes = T
 
 # T/F for redoing data caching that's already been done 
 # i.e., should you overwrite json that already exist
@@ -204,19 +204,21 @@ write_x_axis_max = function(input_data,worker_type,min_age,max_age,x_axis_max_fi
 # -- -- -- -- -- -- -- -- -- -- -- 
 
 # Don't mess too much here
-gen_list = c('greatest','silent','boomers','gen_x','millennials')
+gen_list = c('greatest','silent','boomers','gen_x','millennials','gen_z')
 
 gen_cutoffs = list(
   'greatest' = c(1901,1927),
   'silent' = c(1928, 1945),
   'boomers' = c(1946,1964),
   'gen_x' = c(1965,1980),
-  'millennials' = c(1981,1996))
+  'millennials' = c(1981,1996),
+  'gen_z' = c(1997,2012))
 
-data_filepath = "../../income-distributions/data_prep/ipums_data/cps_00009.xml"
+data_filepath = "../../income-distributions/data_prep/ipums_data/cps_00010.xml"
 raw_data = data_filepath %>%
   read_ipums_ddi() %>%
   read_ipums_micro() %>%
+  zap_labels() %>%
   # Remove negative income people
   subset(INCTOT>=0) %>%
   # Remove income not in universe

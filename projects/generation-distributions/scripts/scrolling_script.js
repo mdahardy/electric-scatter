@@ -52,7 +52,11 @@ const generations_id_dict = {
     '2' : 'silent',
     '3' : 'boomers',
     '4' : 'gen_x',
-    '5' : 'millennials'}
+    '5' : 'millennials',
+    '6' : 'gen_z'}
+
+// Generation pairs with no overlapping ages in the data (can't be compared)
+const incompatible_generations = {'greatest': 'gen_z', 'gen_z': 'greatest'};
 
 const workers_id_dict = {     
     '0': 'full_time',
@@ -61,7 +65,7 @@ const workers_id_dict = {
 }
 
 const uncut_tholds = [ 0, 2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000, 18000, 20000, 22000, 24000, 26000, 28000, 30000, 32000, 34000, 36000, 38000, 40000, 42000, 44000, 46000, 48000, 50000, 52000, 54000, 56000, 58000, 60000, 62000, 64000, 66000, 68000, 70000, 72000, 74000, 76000, 78000, 80000, 82000, 84000, 86000, 88000, 90000, 92000, 94000, 96000, 98000, 100000, 102000, 104000, 106000, 108000, 110000, 112000, 114000, 116000, 118000, 120000, 122000, 124000, 126000, 128000, 130000, 132000, 134000, 136000, 138000, 140000, 142000, 144000, 146000, 148000, 150000, 152000, 154000, 156000, 158000, 160000, 162000, 164000, 166000, 168000, 170000, 172000, 174000, 176000, 178000, 180000, 182000, 184000, 186000, 188000, 190000, 192000, 194000, 196000, 198000, 200000, 202000, 204000, 206000, 208000, 210000, 212000, 214000, 216000, 218000, 220000, 222000, 224000, 226000, 228000, 230000, 232000, 234000, 236000, 238000, 240000, 242000, 244000, 246000, 248000, 250000, 252000, 254000, 256000, 258000, 260000, 262000, 264000, 266000, 268000, 270000, 272000, 274000, 276000, 278000, 280000, 282000, 284000, 286000, 288000, 290000, 292000, 294000, 296000, 298000, 300000, 302000, 304000, 306000, 308000, 310000, 312000, 314000, 316000, 318000, 320000, 322000, 324000, 326000, 328000, 330000, 332000, 334000, 336000, 338000, 340000, 342000, 344000, 346000, 348000, 350000, 352000, 354000, 356000, 358000, 360000, 362000, 364000, 366000, 368000, 370000, 372000, 374000, 376000, 378000, 380000, 382000, 384000, 386000, 388000, 390000, 392000, 394000, 396000, 398000, 400000, 402000];
-const generations_scale = d3.scaleOrdinal().domain(['all_generations', 'greatest','silent','boomers','gen_x','millennials']).range(['All generations', 'Greatest','Silent','Boomers','Gen X','Millennials']);
+const generations_scale = d3.scaleOrdinal().domain(['all_generations', 'greatest','silent','boomers','gen_x','millennials','gen_z']).range(['All generations', 'Greatest','Silent','Boomers','Gen X','Millennials','Gen Z']);
 const ticks_scale = d3.scaleThreshold().domain([300,700,1350]).range([2,3,5,8])
 
 function addSvgsAndDivs(){
@@ -419,6 +423,8 @@ function getAllHeightsAndMargins(){
 
 function updateGroupOnSetup(input_str,group_index){
     animations_selections[group_index] = generations_id_dict[input_str[0]];
+    // Shared links with an incompatible pair fall back to the default second group
+    if (group_index == 1 && !generationsAreCompatible(animations_selections[0], animations_selections[1])) animations_selections[1] = 'boomers';
     const filename =  selectionsToAccessingString(group_index);
     most_recently_loaded_files[group_index] = filename;
     plotted_distributions[group_index] = filename;
@@ -1076,6 +1082,27 @@ function initialStyling(){
         document.getElementById(`select-generation-${group_index}-${animations_selections[group_index]}`).selected = true;
         document.getElementById(`radio-generation-${group_index}-${animations_selections[group_index]}`).checked = true;
     }
+    updateIncompatibleOptions();
+}
+
+function generationsAreCompatible(generation_a, generation_b){
+    return incompatible_generations[generation_a] !== generation_b;
+}
+
+// When comparing two groups, disable options in each group that share no ages with the other group's selection
+function updateIncompatibleOptions(){
+    const comparing = !second_group_disabled;
+    for (let group_index of [0,1]){
+        const other_selection = animations_selections[group_index == 0 ? 1 : 0];
+        for (let generation of Object.values(generations_id_dict)){
+            const blocked = comparing && !generationsAreCompatible(generation, other_selection);
+            const radio = document.getElementById(`radio-generation-${group_index}-${generation}`);
+            const option = document.getElementById(`select-generation-${group_index}-${generation}`);
+            option.disabled = blocked;
+            // Group 1 radios stay disabled while the second group is off
+            if (group_index == 0 || comparing) radio.disabled = blocked;
+        }
+    }
 }
 
 function setInitialScrollSpeed(){
@@ -1516,6 +1543,15 @@ function addDistribution(automatic){
     if (has_legend) d3.select('#legend-1-wrapper').style('display','flex');
     input_group_1.forEach((btn) => {btn.disabled = false});
     document.querySelectorAll('.group-1-dropdown').forEach(function(btn){btn.disabled=false});
+    // If the hidden second group conflicts with the first, reset it to the default
+    if (!generationsAreCompatible(animations_selections[0], animations_selections[1])){
+        document.getElementById(`radio-generation-1-${animations_selections[1]}`).checked = false;
+        document.getElementById(`select-generation-1-${animations_selections[1]}`).selected = false;
+        animations_selections[1] = 'boomers';
+        document.getElementById('radio-generation-1-boomers').checked = true;
+        document.getElementById('select-generation-1-boomers').selected = true;
+    }
+    updateIncompatibleOptions();
     if (automatic){
         updateDistributions();
         toggleDisable(true);
@@ -1535,6 +1571,7 @@ function removeDistribution(){
     second_group_disabled = true;
     input_group_1.forEach((btn) => {btn.disabled = true});
     document.querySelectorAll('.group-1-dropdown').forEach(function(btn){btn.disabled=true});
+    updateIncompatibleOptions();
     d3.select('#legend').style('height','28px');
     if (has_legend) d3.select('#legend-1-wrapper').style('display','none');
     toggleDisable(false);
@@ -1621,11 +1658,14 @@ function addRadioListener(btn,group_index){
         if (group_index==0 || second_group_disabled==false){
             const selection_type = this.className.substring(14);
             const selection_id = this.id.slice(0, -1);
+            // Labels still fire clicks when their radio is disabled, so block incompatible pairs here
+            if (!second_group_disabled && !generationsAreCompatible(selection_id, animations_selections[group_index == 0 ? 1 : 0])) return;
             if (animations_selections[group_index] != selection_id){
                 auto_scrolling==true ? stopScrolling() : wrapper_with_adjusted_margins.selectAll("*").interrupt();
                 document.getElementById(`select-${selection_type}-${group_index}-${animations_selections[group_index]}`).selected = false;
                 document.getElementById(`select-${selection_type}-${group_index}-${selection_id}`).selected = true;
                 animations_selections[group_index] = selection_id;
+                updateIncompatibleOptions();
                 removeGroup(group_index);
                 updateDistributions();
             }
@@ -1695,6 +1735,7 @@ function demographicDropdowns(btn){
                 document.getElementById(`radio-${demographic_type}-${select_index}-${animations_selections[select_index]}`).checked = false;
                 document.getElementById(`radio-${demographic_type}-${select_index}-${demographic_group}`).checked = true;
                 animations_selections[select_index] = demographic_group;
+                updateIncompatibleOptions();
                 removeGroup(select_index);
                 updateDistributions();
             }

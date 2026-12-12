@@ -57,9 +57,9 @@ body {
     position:fixed;
     background-color:#f1f1f1;
     width:300px;
-    top:calc(50% - 228px);
+    top:calc(50% - 243.5px);
     left:calc(100% - 323px);
-    height:456px;
+    height:487px;
     box-sizing:border-box;
 }
 
@@ -366,7 +366,7 @@ body {
 
 #icon-wrapper {
     position:fixed;
-    top:calc(50% - 218px);
+    top:calc(50% - 233.5px);
     height:48px;
     left:calc(100% - 323px);
     width:300px;
@@ -1045,7 +1045,7 @@ DROPDOWN MENU */
         left:0px;
         top:55px;
         margin-top:0;
-        height:377px;
+        height:407px;
         background-color:#fafafa;
         width:275px;
         border:1px solid #b0b0b0;
